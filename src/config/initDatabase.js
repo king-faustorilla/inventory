@@ -1,6 +1,7 @@
 const mysql = require("mysql2/promise");
 const env = require("./env");
 const { sequelize } = require("../models");
+const { sslOptions } = require("./database");
 
 /** Creates the MySQL database itself if it doesn't exist yet (needs CREATE privilege). */
 const ensureDatabase = async () => {
@@ -11,6 +12,7 @@ const ensureDatabase = async () => {
       port: env.db.port,
       user: env.db.user,
       password: env.db.password,
+      ssl: sslOptions,
     });
     await conn.query(
       `CREATE DATABASE IF NOT EXISTS ${conn.escapeId(env.db.database)} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`

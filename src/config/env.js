@@ -19,6 +19,9 @@ const env = {
     password: process.env.MYSQLPASSWORD || "",
     database: required("MYSQLDATABASE"),
     poolSize: Number(process.env.DB_POOL_SIZE) || 10,
+    // Managed databases (Aiven) require TLS. Set DB_SSL=true and paste the CA certificate into DB_SSL_CA.
+    ssl: process.env.DB_SSL === "true",
+    sslCa: (process.env.DB_SSL_CA || "").replace(/\\n/g, "\n"),
   },
   auth: {
     adminUsername: required("ADMIN_USERNAME"),

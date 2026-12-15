@@ -13,6 +13,7 @@ const createApp = () => {
   const app = express();
 
   app.disable("x-powered-by");
+  app.set("trust proxy", 1); // behind Vercel's proxy, so req.secure is correct over HTTPS
   app.set("view engine", "ejs");
   app.set("views", path.join(__dirname, "views"));
 
