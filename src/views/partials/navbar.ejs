@@ -1,0 +1,27 @@
+<nav class="navbar navbar-expand-md navbar-dark app-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" href="/">📦 Inventory</a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-md-center gap-md-2">
+                <li class="nav-item"><a href="/" class="nav-link">🏠 Dashboard</a></li>
+                <% if (isAdmin) { %>
+                <li class="nav-item"><a href="/admin/users" class="nav-link">👥 Users</a></li>
+                <% } %>
+                <% if (user.id) { %>
+                <li class="nav-item"><a href="/account/password" class="nav-link">🔑 Change password</a></li>
+                <% } %>
+                <li class="nav-item d-flex align-items-center gap-2 py-2 py-md-0 px-md-2 text-white small">
+                    <span>👤 <%= user.username %></span>
+                    <span class="badge text-bg-light"><%= isAdmin ? 'Admin' : 'User' %></span>
+                </li>
+                <li class="nav-item d-grid d-md-block pt-1 pt-md-0 pb-2 pb-md-0">
+                    <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS products (
+  id         VARCHAR(36)  NOT NULL PRIMARY KEY,
+  name       VARCHAR(255) NOT NULL,
+  category   ENUM('Paper', 'Plastic') NOT NULL,
+  quantity   INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_products_category_name (category, name)
+) ENGINE=InnoDB;

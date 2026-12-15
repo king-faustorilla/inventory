@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <% if (category === 'Paper') { %>Paper Products
+        <% } else if (category === 'Plastic') { %>Plastic Products
+        <% } else { %>Products<% } %> — Inventory
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" href="/">📦 Inventory Manager</a>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-white-50 small">👤 <%= user.username %></span>
+            <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">
+                <% if (category === 'Paper') { %>
+                    📄 Paper Products
+                <% } else if (category === 'Plastic') { %>
+                    🧴 Plastic Products
+                <% } else { %>
+                    Products
+                <% } %>
+            </h1>
+            <p class="text-muted small mb-0">
+                <% if (category === 'Paper' || category === 'Plastic') { %>
+                    Click a quantity number to edit it · delete from Actions
+                <% } else { %>
+                    Select a category from the dashboard
+                <% } %>
+            </p>
+        </div>
+        <a href="/products/new" class="btn btn-success">+ Add Product</a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" action="/products" class="row g-2 align-items-end">
+                <input type="hidden" name="category" value="<%= category === 'Paper' || category === 'Plastic' ? category : 'Paper' %>">
+                <div class="col-md-8">
+                    <label class="form-label small text-muted mb-1">Search in <%= category === 'Plastic' ? 'Plastic' : (category === 'Paper' ? 'Paper' : 'category') %></label>
+                    <input type="text" name="search" placeholder="Search by name..."
+                        value="<%= search || '' %>"
+                        class="form-control">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <% if (category === 'Paper' || category === 'Plastic') { %>
+                    <a href="/products?category=<%= category %>" class="btn btn-outline-secondary">Clear</a>
+                    <% } %>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" style="width: 60px;">#</th>
+                        <th scope="col">Product Name</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Quantity <span class="text-muted fw-normal small">(click to edit)</span></th>
+                        <th scope="col" style="width: 120px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (products.length === 0) { %>
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="text-muted">
+                                <div class="fs-1 mb-2">🗃️</div>
+                                <p class="mb-2">No products found<%= category && category !== 'all' ? ' in ' + category : '' %></p>
+                                <a href="/products/new" class="btn btn-sm btn-success">+ Add a product</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <% } %>
+                    <% let i = 1; %>
+                    <% for (let product of products) { %>
+                    <tr>
+                        <td class="text-muted"><%= i++ %></td>
+                        <td class="fw-semibold"><%= product.name %></td>
+                        <td>
+                            <% if (product.category === 'Paper') { %>
+                                <span class="badge text-bg-info">Paper</span>
+                            <% } else { %>
+                                <span class="badge text-bg-secondary">Plastic</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <!-- Display mode: clickable quantity -->
+                            <div class="qty-display" id="qty-display-<%= product.id %>">
+                                <button type="button"
+                                    class="btn btn-link p-0 text-decoration-none qty-clickable"
+                                    title="Click to edit quantity"
+                                    onclick="openQtyEdit('<%= product.id %>')">
+                                    <% if (product.quantity < 10) { %>
+                                        <span class="badge text-bg-danger fs-6">⚠️ <%= product.quantity %> Low</span>
+                                    <% } else { %>
+                                        <span class="badge text-bg-success fs-6"><%= product.quantity %></span>
+                                    <% } %>
+                                </button>
+                            </div>
+                            <!-- Edit mode: number input + save -->
+                            <form method="POST"
+                                  action="/products/<%= product.id %>/quantity?_method=PATCH"
+                                  class="qty-edit d-none align-items-center gap-1"
+                                  id="qty-edit-<%= product.id %>"
+                                  style="max-width: 180px;">
+                                <input type="number"
+                                       name="quantity"
+                                       class="form-control form-control-sm"
+                                       value="<%= product.quantity %>"
+                                       min="0"
+                                       required
+                                       id="qty-input-<%= product.id %>">
+                                <button type="submit" class="btn btn-success btn-sm" title="Save">✓</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" title="Cancel"
+                                        onclick="closeQtyEdit('<%= product.id %>')">✕</button>
+                            </form>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="/products/<%= product.id %>/edit" class="btn btn-outline-secondary btn-sm" title="Edit name or category">✏️</a>
+                                <form method="POST" action="/products/<%= product.id %>?_method=DELETE" class="d-inline"
+                                      onsubmit="return confirm('Delete this product?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-3 d-flex flex-wrap gap-3">
+        <a href="/" class="text-decoration-none">← Back to Dashboard</a>
+        <% if (category === 'Paper') { %>
+            <a href="/products?category=Plastic" class="text-decoration-none">View Plastic →</a>
+        <% } else if (category === 'Plastic') { %>
+            <a href="/products?category=Paper" class="text-decoration-none">View Paper →</a>
+        <% } %>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function openQtyEdit(id) {
+    document.getElementById('qty-display-' + id).classList.add('d-none');
+    const form = document.getElementById('qty-edit-' + id);
+    form.classList.remove('d-none');
+    form.classList.add('d-flex');
+    const input = document.getElementById('qty-input-' + id);
+    input.focus();
+    input.select();
+}
+
+function closeQtyEdit(id) {
+    const form = document.getElementById('qty-edit-' + id);
+    form.classList.add('d-none');
+    form.classList.remove('d-flex');
+    document.getElementById('qty-display-' + id).classList.remove('d-none');
+}
+
+// Escape cancels edit
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.qty-edit:not(.d-none)').forEach(function (form) {
+            const id = form.id.replace('qty-edit-', '');
+            closeQtyEdit(id);
+        });
+    }
+});
+</script>
+</body>
+</html>

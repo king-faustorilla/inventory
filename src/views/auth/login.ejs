@@ -1,0 +1,29 @@
+<%- include('../partials/head', { title: 'Login' }) %>
+<div class="login-page d-flex align-items-center justify-content-center px-3 py-4">
+    <div class="card shadow border-0 w-100" style="max-width: 420px;">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="login-logo mb-3">📦</div>
+                <h1 class="h3 fw-bold">Inventory Manager</h1>
+                <p class="text-muted mb-0">Sign in to continue</p>
+            </div>
+
+            <%- include('../partials/error-alert', { error }) %>
+
+            <form method="POST" action="/login">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-control form-control-lg"
+                           placeholder="Enter username" autocomplete="username" autocapitalize="none"
+                           autocorrect="off" spellcheck="false" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Password</label>
+                    <%- include('../partials/password-input', { name: 'password', autocomplete: 'current-password', large: true, placeholder: 'Enter password' }) %>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Sign In →</button>
+            </form>
+        </div>
+    </div>
+</div>
+<%- include('../partials/footer') %>

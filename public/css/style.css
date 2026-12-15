@@ -1,0 +1,272 @@
+/* Custom styling on top of Bootstrap 5 — mobile first */
+
+:root {
+    --app-radius: 0.9rem;
+    --app-primary-dark: #0a58ca;
+}
+
+body {
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+}
+
+main.container {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.card {
+    border-radius: var(--app-radius);
+}
+
+/* Navbar */
+.app-navbar {
+    background: linear-gradient(135deg, var(--app-primary-dark), #0d6efd);
+    box-shadow: 0 2px 8px rgba(13, 110, 253, 0.25);
+}
+
+.app-navbar .navbar-brand {
+    letter-spacing: -0.02em;
+}
+
+.app-navbar .nav-link {
+    padding: 0.6rem 0.25rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus {
+    color: #fff;
+}
+
+@media (min-width: 768px) {
+    .app-navbar .nav-link {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+    }
+    .app-navbar .nav-link:hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+}
+
+/* Forms */
+.form-control:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+}
+
+/* Login / error pages */
+.login-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(160deg, #e7f0ff 0%, #f8f9fa 55%, #eef1f5 100%);
+}
+
+.login-logo {
+    font-size: 3rem;
+    line-height: 1;
+}
+
+/* Dashboard category cards */
+.category-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.12) !important;
+}
+
+.category-card:active {
+    transform: scale(0.98);
+}
+
+.category-icon {
+    font-size: 3rem;
+    line-height: 1;
+}
+
+.category-paper {
+    background: linear-gradient(145deg, #f0f7ff 0%, #ffffff 60%);
+    border: 1px solid rgba(13, 110, 253, 0.15) !important;
+}
+
+.category-plastic {
+    background: linear-gradient(145deg, #f5f5f5 0%, #ffffff 60%);
+    border: 1px solid rgba(108, 117, 125, 0.2) !important;
+}
+
+/* Tables */
+.table td {
+    vertical-align: middle;
+}
+
+.qty-input {
+    width: 6.5rem;
+}
+
+.row-changed .qty-input {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.15rem rgba(255, 193, 7, 0.35);
+}
+
+/* Sticky Update bar so the save button is always reachable */
+.sticky-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
+    border-radius: 0 0 var(--app-radius) var(--app-radius);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Phones: turn table rows into stacked cards (no horizontal scrolling) */
+@media (max-width: 767.98px) {
+    .table-stack thead {
+        display: none;
+    }
+
+    .table.table-stack,
+    .table.table-stack > tbody,
+    .table.table-stack > tbody > tr,
+    .table.table-stack > tbody > tr > td {
+        display: block;
+        width: 100%;
+    }
+
+    .table.table-stack > tbody > tr {
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .table.table-stack > tbody > tr:last-child {
+        border-bottom: 0;
+    }
+
+    .table.table-stack > tbody > tr > td {
+        padding: 0.2rem 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .table.table-stack > tbody > tr > td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--bs-secondary-color);
+    }
+
+    .table.table-stack .cell-index {
+        display: none;
+    }
+
+    .table.table-stack .product-name {
+        font-size: 1.05rem;
+    }
+
+    /* Products: one compact line per item — name, quantity, then Edit/Delete */
+    .table.table-stack.table-inline > tbody > tr {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 0.75rem;
+    }
+
+    .table.table-stack.table-inline > tbody > tr > td {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 0;
+    }
+
+    .table.table-stack.table-inline > tbody > tr > td.product-name {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 1rem;
+    }
+
+    .table.table-stack.table-inline > tbody > tr > td[data-label]::before {
+        display: none;
+    }
+
+    .table.table-stack.table-inline .qty-input {
+        width: 4.75rem;
+        min-height: 2.5rem;
+        padding-inline: 0.5rem;
+    }
+
+    /* "Low" badge sits under the input so the row stays on one line */
+    .table.table-stack.table-inline td[data-label] > div {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.2rem !important;
+    }
+
+    .table.table-stack tr.row-changed {
+        background: var(--bs-warning-bg-subtle);
+    }
+
+    /* 16px inputs stop iOS from zooming on focus; bigger tap targets */
+    .qty-input,
+    .form-control,
+    .form-select {
+        font-size: 1rem;
+    }
+
+    .qty-input {
+        width: 7.5rem;
+        min-height: 2.75rem;
+    }
+
+    .btn-sm {
+        min-height: 2.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn:not(.btn-sm):not(.btn-lg) {
+        min-height: 2.75rem;
+    }
+}
+
+/* Edit / Delete: identical size and style */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-buttons form {
+    display: flex;
+}
+
+.action-buttons .btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 767.98px) {
+    .table-stack .action-buttons .btn {
+        width: 2.6rem;
+        height: 2.6rem;
+    }
+}
+
+@media (min-width: 576px) {
+    .w-sm-auto {
+        width: auto !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .category-icon {
+        font-size: 2.5rem;
+    }
+}

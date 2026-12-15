@@ -1,0 +1,28 @@
+{
+  "name": "inventory-management-system",
+  "version": "2.0.0",
+  "description": "Inventory Management System built with Express, EJS, Sequelize and MySQL",
+  "license": "ISC",
+  "author": "Hamid Nadeem",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:seed": "node db/seed.js",
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.4.2",
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "method-override": "^3.0.0",
+    "mysql2": "^3.22.5",
+    "sequelize": "^6.37.8"
+  }
+}

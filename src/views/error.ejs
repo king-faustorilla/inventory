@@ -1,0 +1,10 @@
+<%- include('partials/head', { title: status }) %>
+<div class="login-page d-flex align-items-center justify-content-center px-3 py-4">
+    <div class="text-center">
+        <div class="display-1 fw-bold text-primary"><%= status %></div>
+        <p class="lead"><%= message %></p>
+        <a href="/" class="btn btn-primary">← Back to Dashboard</a>
+        <% if (stack) { %><pre class="text-start small text-muted mt-4 overflow-auto"><%= stack %></pre><% } %>
+    </div>
+</div>
+<%- include('partials/footer') %>
