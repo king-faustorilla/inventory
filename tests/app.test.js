@@ -45,6 +45,7 @@ test("admin: bad credentials rejected, good ones log in", async () => {
   let res = await admin("POST", "/login", { username: "admin", password: "nope" });
   assert.strictEqual(res.status, 401);
   res = await admin("POST", "/login", { username: "admin", password: "secret123" });
+  assert.strictEqual(res.status, 303);
   assert.strictEqual(res.headers.get("location"), "/");
 });
 

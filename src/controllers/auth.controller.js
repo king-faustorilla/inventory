@@ -12,7 +12,7 @@ const login = async (req, res) => {
     return res.status(401).render("auth/login", { error: "Invalid username or password" });
   }
   setAuthCookie(res, tokenService.sign(user));
-  res.redirect("/");
+  res.redirect(303, "/");
 };
 
 const logout = (req, res) => {
