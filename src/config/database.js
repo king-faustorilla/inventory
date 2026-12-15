@@ -15,7 +15,7 @@ const sequelize = new Sequelize(env.db.database, env.db.user, env.db.password, {
   port: env.db.port,
   dialect: "mysql",
   dialectModule: mysql2, // explicit so serverless bundlers include the driver
-  dialectOptions: sslOptions ? { ssl: sslOptions } : {},
+  dialectOptions: { connectTimeout: 8000, ...(sslOptions ? { ssl: sslOptions } : {}) },
   logging: false,
   pool: { max: env.db.poolSize, min: 0, idle: 10000 },
 });

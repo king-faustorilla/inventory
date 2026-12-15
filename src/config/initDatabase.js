@@ -13,6 +13,7 @@ const ensureDatabase = async () => {
       user: env.db.user,
       password: env.db.password,
       ssl: sslOptions,
+      connectTimeout: 8000,
     });
     await conn.query(
       `CREATE DATABASE IF NOT EXISTS ${conn.escapeId(env.db.database)} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
