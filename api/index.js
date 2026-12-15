@@ -10,6 +10,11 @@ const withTimeout = (promise, ms, label) =>
   ]);
 
 module.exports = async (req, res) => {
+  // Health check that touches nothing else: https://<your-site>/__ping
+  if (req.url && req.url.startsWith("/__ping")) {
+    res.setHeader("Content-Type", "text/plain");
+    return res.end("pong " + new Date().toISOString());
+  }
   try {
     if (!ready) {
       console.log("[boot] loading modules");
