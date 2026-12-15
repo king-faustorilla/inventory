@@ -1,13 +1,24 @@
+// Vercel serverless entry: every request is routed here (see vercel.json).
+// Startup errors are logged and shown instead of a bare 500; progress lines help find hangs.
 let app;
 let ready;
- 
+
+const withTimeout = (promise, ms, label) =>
+  Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${ms / 1000}s`)), ms)),
+  ]);
+
 module.exports = async (req, res) => {
   try {
     if (!ready) {
+      console.log("[boot] loading modules");
       const initDatabase = require("../src/config/initDatabase");
+      console.log("[boot] connecting to database");
       ready = initDatabase();
     }
-    await ready;
+    await withTimeout(ready, 20000, "Database startup");
+    console.log("[boot] database ready");
     if (!app) app = require("../src/app")();
   } catch (err) {
     ready = undefined; // retry on the next request
