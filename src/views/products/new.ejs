@@ -12,6 +12,7 @@
                     <%- include('../partials/error-alert', { error }) %>
 
                     <form method="POST" action="/products">
+                        <input type="hidden" name="id" value="<%= form.id %>">
                         <%- include('../partials/product-form-fields', {
                             values: form, placeholderName: 'e.g. Papp',
                             placeholderQty: 'e.g. 50', blankCategory: true }) %>

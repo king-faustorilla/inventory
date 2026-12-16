@@ -1,3 +1,4 @@
+const { randomUUID } = require("crypto");
 const productService = require("../services/product.service");
 const AppError = require("../utils/AppError");
 const {
@@ -18,14 +19,23 @@ const index = async (req, res) => {
   res.render("products/index", { products, category });
 };
 
-const newForm = (req, res) => res.render("products/new", { error: null, form: {} });
+const newForm = (req, res) =>
+  res.render("products/new", { error: null, form: { id: randomUUID() } });
 
 const create = async (req, res) => {
   const { value, error } = validateProduct(req.body);
+  const id =
+    typeof req.body.id === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.body.id)
+      ? req.body.id
+      : randomUUID();
   if (error) {
-    return res.status(400).render("products/new", { error, form: req.body });
+    return res.status(400).render("products/new", {
+      error,
+      form: { ...req.body, id },
+    });
   }
-  await productService.create(value, actor(req));
+  await productService.create({ ...value, id }, actor(req));
   res.redirect(listUrl(value.category));
 };
 

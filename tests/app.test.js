@@ -60,8 +60,22 @@ test("admin product CRUD flow", async () => {
   let res = await admin("POST", "/products", { name: "", category: "Paper", quantity: "1" });
   assert.strictEqual(res.status, 400);
 
-  res = await admin("POST", "/products", { name: "A4 Ream", category: "Paper", quantity: "5" });
+  const newForm = await (await admin("GET", "/products/new")).text();
+  const submissionId = newForm.match(/name="id" value="([^"]+)"/)[1];
+  const productData = {
+    id: submissionId,
+    name: "A4 Ream",
+    category: "Paper",
+    quantity: "5",
+  };
+  res = await admin("POST", "/products", productData);
   assert.strictEqual(res.headers.get("location"), "/products?category=Paper");
+  res = await admin("POST", "/products", productData);
+  assert.strictEqual(res.headers.get("location"), "/products?category=Paper");
+  assert.strictEqual(products.size, 1);
+  res = await admin("POST", "/products", { ...productData, quantity: "6" });
+  assert.strictEqual(res.status, 409);
+  assert.strictEqual(products.size, 1);
   [productId] = [...products.keys()];
 
   const html = await (await admin("GET", "/products?category=Paper")).text();

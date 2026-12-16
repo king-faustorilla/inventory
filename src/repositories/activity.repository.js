@@ -1,7 +1,13 @@
 const { ActivityLog } = require("../models");
 
-const record = async ({ username, action, productName, category = null, detail = null }) => {
-  await ActivityLog.create({ username, action, product_name: productName, category, detail });
+const record = async (
+  { username, action, productName, category = null, detail = null },
+  transaction
+) => {
+  await ActivityLog.create(
+    { username, action, product_name: productName, category, detail },
+    { transaction }
+  );
 };
 
 const findRecent = (limit) =>

@@ -4,14 +4,14 @@ const { CATEGORIES } = require("../constants/product");
 const RECENT_LIMIT = 5;
 
 /** `product` is { name, category } — the category is stored so the log survives product deletes. */
-const record = (username, action, product, detail) =>
+const record = (username, action, product, detail, transaction) =>
   activityRepository.record({
     username,
     action,
     productName: product.name,
     category: product.category,
     detail,
-  });
+  }, transaction);
 
 /** Newest-first list of inventory changes shaped for display (empty if none yet). */
 const getRecentUpdates = async (limit = RECENT_LIMIT) => {

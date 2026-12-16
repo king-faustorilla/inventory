@@ -9,8 +9,8 @@ const findByCategory = (category) =>
 
 const findById = async (id) => (await Product.findByPk(id, { raw: true })) || null;
 
-const create = async ({ id, name, category, quantity }) => {
-  await Product.create({ id, name, category, quantity });
+const create = async ({ id, name, category, quantity }, transaction) => {
+  await Product.create({ id, name, category, quantity }, { transaction });
 };
 
 const update = async (id, { name, category, quantity }) => {

@@ -1,4 +1,5 @@
 const { randomUUID } = require("crypto");
+const transactionRepository = require("../repositories/transaction.repository");
 const productRepository = require("../repositories/product.repository");
 const activityService = require("./activity.service");
 const AppError = require("../utils/AppError");
@@ -14,10 +15,37 @@ const getById = async (id) => {
   return product;
 };
 
-const create = async ({ name, category, quantity }, actor) => {
-  const product = { id: randomUUID(), name, category, quantity };
-  await productRepository.create(product);
-  await activityService.record(actor, "created", { name, category }, `qty ${quantity}`);
+const create = async ({ id = randomUUID(), name, category, quantity }, actor) => {
+  const product = { id, name, category, quantity };
+  const matchesExisting = (existing) =>
+    existing &&
+    existing.name === name &&
+    existing.category === category &&
+    existing.quantity === quantity;
+
+  const existing = await productRepository.findById(id);
+  if (existing) {
+    if (matchesExisting(existing)) return existing;
+    throw new AppError("This product submission was already used", 409);
+  }
+
+  try {
+    await transactionRepository.transaction(async (transaction) => {
+      await productRepository.create(product, transaction);
+      await activityService.record(
+        actor,
+        "created",
+        { name, category },
+        `qty ${quantity}`,
+        transaction
+      );
+    });
+  } catch (err) {
+    if (err.name !== "SequelizeUniqueConstraintError") throw err;
+    const duplicate = await productRepository.findById(id);
+    if (matchesExisting(duplicate)) return duplicate;
+    throw err;
+  }
   return product;
 };
 

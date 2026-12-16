@@ -9,6 +9,7 @@ process.env.NODE_ENV = "test";
 const productRepository = require("../src/repositories/product.repository");
 const userRepository = require("../src/repositories/user.repository");
 const activityRepository = require("../src/repositories/activity.repository");
+const transactionRepository = require("../src/repositories/transaction.repository");
 
 /** In-memory replacements for the MySQL-backed repositories. */
 const installFakeRepositories = () => {
@@ -19,7 +20,14 @@ const installFakeRepositories = () => {
   Object.assign(productRepository, {
     findByCategory: async (category) => [...products.values()].filter((p) => p.category === category),
     findById: async (id) => (products.has(id) ? { ...products.get(id) } : null),
-    create: async (p) => void products.set(p.id, { ...p }),
+    create: async (p) => {
+      if (products.has(p.id)) {
+        const error = new Error("Duplicate product id");
+        error.name = "SequelizeUniqueConstraintError";
+        throw error;
+      }
+      products.set(p.id, { ...p });
+    },
     update: async (id, d) => (products.has(id) ? (products.set(id, { ...products.get(id), ...d }), true) : false),
     findByIds: async (ids) => ids.filter((id) => products.has(id)).map((id) => ({ ...products.get(id) })),
     updateQuantities: async (changes) => changes.forEach(({ id, quantity }) => (products.get(id).quantity = quantity)),
@@ -43,6 +51,8 @@ const installFakeRepositories = () => {
     findRecent: async (limit) => [...activity].reverse().slice(0, limit),
     findLatestByCategory: async (category) => [...activity].reverse().find((a) => a.category === category) || null,
   });
+
+  transactionRepository.transaction = async (callback) => callback(null);
 
   return { products, users, activity };
 };
