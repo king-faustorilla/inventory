@@ -37,7 +37,7 @@ test.after(() => server.close());
 
 test("unauthenticated users are redirected to /login", async () => {
   const res = await anon("GET", "/");
-  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.status, 303);
   assert.strictEqual(res.headers.get("location"), "/login");
 });
 
@@ -168,7 +168,7 @@ test("one Update saves every changed quantity at once", async () => {
   let res = await user("POST", "/products/quantities?_method=PATCH", {
     category: "Paper", ...q(productId, "50"), ...q("p2", "30"), ...q("p3", "7"),
   });
-  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.status, 303);
   assert.strictEqual(res.headers.get("location"), "/products?category=Paper");
   assert.strictEqual(products.get("p2").quantity, 30);
   assert.strictEqual(products.get("p3").quantity, 7);
@@ -178,7 +178,7 @@ test("one Update saves every changed quantity at once", async () => {
   res = await user("POST", "/products/quantities?_method=PATCH", {
     category: "Paper", ...q(productId, "51"), ...q("p2", "31"), ...q("p3", "8"),
   });
-  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.status, 303);
   assert.deepStrictEqual([productId, "p2", "p3"].map((id) => products.get(id).quantity), [51, 31, 8]);
 
   // all-or-nothing: one invalid value rejects the whole submission
@@ -193,7 +193,7 @@ test("one Update saves every changed quantity at once", async () => {
 
   // stale / unknown ids are ignored; nothing submitted is a harmless no-op; bad category falls back to /
   res = await user("POST", "/products/quantities?_method=PATCH", { category: "Paper", ...q("ghost", "5") });
-  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.status, 303);
   res = await user("POST", "/products/quantities?_method=PATCH", { category: "Paper" });
   assert.strictEqual(res.headers.get("location"), "/products?category=Paper");
   res = await user("POST", "/products/quantities?_method=PATCH", { category: "Metal", ...q("p3", "9") });
@@ -201,7 +201,7 @@ test("one Update saves every changed quantity at once", async () => {
 
   // the admin can use it too
   res = await admin("POST", "/products/quantities?_method=PATCH", { category: "Paper", ...q("p3", "10") });
-  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.status, 303);
   assert.strictEqual(products.get("p3").quantity, 10);
 
   // leave state as the following tests expect it, with bob as the latest actor
@@ -310,7 +310,7 @@ test("admin can create another admin; that admin can manage users and change own
 
   // ...and the deleted admin's still-unexpired token stops working immediately
   res = await second("GET", "/admin/users");
-  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.status, 303);
   assert.strictEqual(res.headers.get("location"), "/login");
   assert.strictEqual((await client()("POST", "/login", { username: "carol", password: "carolnew123" })).status, 401);
 
@@ -341,16 +341,16 @@ test("JWT: cookie flags, bearer header, tampered and expired tokens", async () =
   assert.strictEqual((await withHeader(token)).status, 200);
 
   const forged = jwt.sign({ username: "admin", role: "admin" }, "wrong-secret", { subject: "env-admin" });
-  assert.strictEqual((await withHeader(forged)).status, 302);
-  assert.strictEqual((await withHeader(token.slice(0, -2) + "xx")).status, 302);
+  assert.strictEqual((await withHeader(forged)).status, 303);
+  assert.strictEqual((await withHeader(token.slice(0, -2) + "xx")).status, 303);
 
   const expired = jwt.sign({ username: "admin", role: "admin" }, "test-jwt-secret", { subject: "env-admin", expiresIn: -10 });
-  assert.strictEqual((await withHeader(expired)).status, 302);
+  assert.strictEqual((await withHeader(expired)).status, 303);
 
   // alg=none tokens are refused
   const none = Buffer.from('{"alg":"none","typ":"JWT"}').toString("base64url") + "." +
     Buffer.from('{"sub":"env-admin","username":"admin","role":"admin"}').toString("base64url") + ".";
-  assert.strictEqual((await withHeader(none)).status, 302);
+  assert.strictEqual((await withHeader(none)).status, 303);
 });
 
 test("admin can still delete; missing pages are 404", async () => {
@@ -367,6 +367,6 @@ test("admin can still delete; missing pages are 404", async () => {
 });
 
 test("logout ends the session", async () => {
-  assert.strictEqual((await admin("GET", "/logout")).status, 302);
+  assert.strictEqual((await admin("GET", "/logout")).status, 303);
   assert.strictEqual((await admin("GET", "/")).headers.get("location"), "/login");
 });

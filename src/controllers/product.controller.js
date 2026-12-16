@@ -40,7 +40,7 @@ const create = async (req, res) => {
   }
   await productService.create({ ...value, id }, actor(req));
   const from = isValidCategory(req.body.from) ? req.body.from : value.category;
-  res.redirect(listUrl(from));
+  res.redirect(303, listUrl(from));
 };
 
 const editForm = async (req, res) => {
@@ -55,7 +55,7 @@ const update = async (req, res) => {
     return res.status(400).render("products/edit", { product, error });
   }
   await productService.update(req.params.id, value, actor(req));
-  res.redirect(listUrl(value.category));
+  res.redirect(303, listUrl(value.category));
 };
 
 const updateQuantities = async (req, res) => {
@@ -64,12 +64,12 @@ const updateQuantities = async (req, res) => {
   await productService.setQuantities(value, actor(req));
 
   const { category } = req.body;
-  res.redirect(isValidCategory(category) ? listUrl(category) : "/");
+  res.redirect(303, isValidCategory(category) ? listUrl(category) : "/");
 };
 
 const destroy = async (req, res) => {
   const category = await productService.remove(req.params.id, actor(req));
-  res.redirect(listUrl(category));
+  res.redirect(303, listUrl(category));
 };
 
 module.exports = { index, newForm, create, editForm, update, updateQuantities, destroy };
