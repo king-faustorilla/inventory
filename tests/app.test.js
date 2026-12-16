@@ -313,9 +313,11 @@ test("JWT: cookie flags, bearer header, tampered and expired tokens", async () =
   const jwt = require("jsonwebtoken");
   const res = await client()("POST", "/login", { username: "admin", password: "secret123" });
   const setCookie = res.headers.get("set-cookie");
-  assert.match(setCookie, /^ims\.token=[\w-]+\.[\w-]+\.[\w-]+;/);
+  assert.match(setCookie, /^ims\.token\.v2=[\w-]+\.[\w-]+\.[\w-]+;/);
+  assert.match(setCookie, /ims\.token=;/);
   assert.match(setCookie, /HttpOnly/i);
   assert.match(setCookie, /SameSite=Lax/i);
+  assert.match(setCookie, /Path=\//i);
   const token = setCookie.split(";")[0].split("=")[1];
 
   const withHeader = (t) => fetch(base + "/", { redirect: "manual", headers: { authorization: `Bearer ${t}` } });

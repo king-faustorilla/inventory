@@ -33,7 +33,7 @@
 // env.jwt = {
 //   secret: required("JWT_SECRET"),
 //   ttlSeconds: (Number(process.env.JWT_EXPIRES_HOURS) || 8) * 60 * 60,
-//   cookieName: "ims.token",
+//   cookieName: "ims.token.v2",
 // };
 
 // if (!env.auth.adminPasswordHash && !env.auth.adminPassword) {
@@ -84,7 +84,7 @@ env.jwt = {
   secret: required("JWT_SECRET"),
   ttlSeconds:
     (Number(process.env.JWT_EXPIRES_HOURS) || 8) * 60 * 60,
-  cookieName: "ims.token",
+  cookieName: "ims.token.v2",
 };
 
 const BCRYPT = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;

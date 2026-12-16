@@ -7,12 +7,18 @@ const cookieOptions = () => ({
   httpOnly: true,
   sameSite: "lax",
   secure: env.isProduction,
+  path: "/",
 });
 
-const setAuthCookie = (res, token) =>
+const setAuthCookie = (res, token) => {
   res.cookie(env.jwt.cookieName, token, { ...cookieOptions(), maxAge: env.jwt.ttlSeconds * 1000 });
+  res.clearCookie("ims.token", cookieOptions());
+};
 
-const clearAuthCookie = (res) => res.clearCookie(env.jwt.cookieName, cookieOptions());
+const clearAuthCookie = (res) => {
+  res.clearCookie(env.jwt.cookieName, cookieOptions());
+  res.clearCookie("ims.token", cookieOptions());
+};
 
 /** Token from the auth cookie (browser) or an `Authorization: Bearer` header (API clients). */
 const extractToken = (req) => {

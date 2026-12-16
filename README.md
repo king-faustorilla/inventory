@@ -32,7 +32,7 @@ change yourself (or add a migration tool such as `sequelize-cli`).
 
 ### Authentication (JWT)
 
-`POST /login` verifies the password and sets an **HttpOnly, SameSite=Lax** cookie `ims.token` holding a signed
+`POST /login` verifies the password and sets an **HttpOnly, SameSite=Lax** cookie `ims.token.v2` holding a signed
 JWT (HS256, `JWT_SECRET`, lifetime `JWT_EXPIRES_HOURS`, default 8). Every request is authenticated from that
 cookie, or from an `Authorization: Bearer <token>` header. Accounts stored in the database are re-checked on
 each request, so a deleted user or admin loses access immediately even if their token hasn't expired.
