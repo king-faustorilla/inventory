@@ -17,7 +17,7 @@ const login = async (req, res) => {
 
 const logout = (req, res) => {
   clearAuthCookie(res);
-  res.redirect("/login");
+  res.redirect(303, "/login");
 };
 
 module.exports = { showLogin, login, logout };

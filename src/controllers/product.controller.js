@@ -19,8 +19,11 @@ const index = async (req, res) => {
   res.render("products/index", { products, category });
 };
 
-const newForm = (req, res) =>
-  res.render("products/new", { error: null, form: { id: randomUUID() } });
+// `from` = the category list the admin clicked "Add Product" on; they return there after saving.
+const newForm = (req, res) => {
+  const from = isValidCategory(req.query.category) ? req.query.category : "";
+  res.render("products/new", { error: null, form: { id: randomUUID(), category: from, from } });
+};
 
 const create = async (req, res) => {
   const { value, error } = validateProduct(req.body);
@@ -36,7 +39,8 @@ const create = async (req, res) => {
     });
   }
   await productService.create({ ...value, id }, actor(req));
-  res.redirect(listUrl(value.category));
+  const from = isValidCategory(req.body.from) ? req.body.from : value.category;
+  res.redirect(listUrl(from));
 };
 
 const editForm = async (req, res) => {

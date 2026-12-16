@@ -13,6 +13,7 @@
 
                     <form method="POST" action="/products">
                         <input type="hidden" name="id" value="<%= form.id %>">
+                        <input type="hidden" name="from" value="<%= form.from || '' %>">
                         <%- include('../partials/product-form-fields', {
                             values: form, placeholderName: 'e.g. Papp',
                             placeholderQty: 'e.g. 50', blankCategory: true }) %>
@@ -21,7 +22,11 @@
                 </div>
             </div>
             <div class="text-center mt-3">
+                <% if (form.from) { %>
+                <a href="/products?category=<%= encodeURIComponent(form.from) %>" class="text-decoration-none">← Back to <%= form.from %> products</a>
+                <% } else { %>
                 <a href="/" class="text-decoration-none">← Back to Dashboard</a>
+                <% } %>
             </div>
         </div>
     </div>

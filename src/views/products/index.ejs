@@ -11,7 +11,7 @@
             <h1 class="h3 mb-1 fw-bold"><%= icons[category] || '' %> <%= category %> Department</h1>
             <p class="text-muted small mb-0">Change any quantities, then press <strong>Update</strong> to save them all<%= isAdmin ? " · use ✏️ to edit or 🗑️ to delete" : "" %></p>
         </div>
-        <% if (isAdmin) { %><div class="d-grid d-sm-block w-100 w-sm-auto"><a href="/products/new" class="btn btn-success">+ Add Product</a></div><% } %>
+        <% if (isAdmin) { %><div class="d-grid d-sm-block w-100 w-sm-auto"><a href="/products/new?category=<%= encodeURIComponent(category) %>" class="btn btn-success">+ Add Product</a></div><% } %>
     </div>
 
     <%# Inputs and the Update button attach to this form via form="bulk-quantity-form",
@@ -39,7 +39,7 @@
                             <div class="text-muted">
                                 <div class="fs-1 mb-2">🗃️</div>
                                 <p class="mb-2">No products found in <%= category %></p>
-                                <% if (isAdmin) { %><a href="/products/new" class="btn btn-sm btn-success">+ Add a product</a><% } %>
+                                <% if (isAdmin) { %><a href="/products/new?category=<%= encodeURIComponent(category) %>" class="btn btn-sm btn-success">+ Add a product</a><% } %>
                             </div>
                         </td>
                     </tr>

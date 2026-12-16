@@ -87,6 +87,23 @@ test("admin product CRUD flow", async () => {
   assert.match(html, /Actions/);
 });
 
+test("add product returns to the list it was started from; dashboard has no Add Product button", async () => {
+  const dash = await (await admin("GET", "/")).text();
+  assert.doesNotMatch(dash, /Add Product/);
+
+  const form = await (await admin("GET", "/products/new?category=Plastic")).text();
+  assert.match(form, /name="from" value="Plastic"/);
+  assert.match(form, /<option value="Plastic" selected>/);
+
+  // Started from Plastic, but saved as Paper: still goes back to the Plastic list.
+  const res = await admin("POST", "/products", { name: "Odd item", category: "Paper", quantity: "3", from: "Plastic" });
+  assert.strictEqual(res.headers.get("location"), "/products?category=Plastic");
+  // An invalid `from` falls back to the product's own category.
+  const res2 = await admin("POST", "/products", { name: "Other item", category: "Paper", quantity: "3", from: "evil" });
+  assert.strictEqual(res2.headers.get("location"), "/products?category=Paper");
+  for (const [id, p] of products) if (p.name === "Odd item" || p.name === "Other item") products.delete(id);
+});
+
 test("admin can create a regular user; validation and duplicates are enforced", async () => {
   let res = await admin("POST", "/admin/users", { username: "ab", password: "longenough1" });
   assert.strictEqual(res.status, 400);
@@ -228,7 +245,7 @@ test("regular user can change their password", async () => {
   // old password no longer works, new one does
   const fresh = client();
   assert.strictEqual((await fresh("POST", "/login", { username: "bob", password: "bobpass123" })).status, 401);
-  assert.strictEqual((await fresh("POST", "/login", { username: "bob", password: "newpass1234" })).status, 302);
+  assert.strictEqual((await fresh("POST", "/login", { username: "bob", password: "newpass1234" })).status, 303);
 });
 
 test("admin can create another admin; that admin can manage users and change own password", async () => {
@@ -252,7 +269,7 @@ test("admin can create another admin; that admin can manage users and change own
   assert.strictEqual(res.status, 200);
   assert.match(await res.text(), /Password updated/);
   assert.strictEqual((await client()("POST", "/login", { username: "carol", password: "carolpass1" })).status, 401);
-  assert.strictEqual((await client()("POST", "/login", { username: "carol", password: "carolnew123" })).status, 302);
+  assert.strictEqual((await client()("POST", "/login", { username: "carol", password: "carolnew123" })).status, 303);
 
   // the second admin can add and delete regular users
   res = await second("POST", "/admin/users", { username: "dave", password: "davepass123" });
