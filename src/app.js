@@ -19,7 +19,12 @@ const createApp = () => {
 
   app.use(express.static(path.join(__dirname, "..", "public")));
   app.use(express.urlencoded({ extended: true }));
-  app.use(methodOverride("_method"));
+  app.use(
+    methodOverride((req) => {
+      const bodyMethod = req.body && req.body._method;
+      return bodyMethod || (req.query && req.query._method);
+    })
+  );
   app.use(cookieParser());
   app.use(authenticate);
   app.use(locals);

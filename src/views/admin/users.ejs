@@ -55,8 +55,9 @@
                                 <td class="text-muted small" data-label="Created"><%= new Date(u.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) %></td>
                                 <td class="text-md-end cell-actions">
                                     <% if (u.id !== user.id) { %>
-                                    <form method="POST" action="/admin/users/<%= u.id %>?_method=DELETE"
+                                    <form method="POST" action="/admin/users/<%= u.id %>"
                                           data-confirm="Delete <%= u.role === 'admin' ? 'admin' : 'user' %> <%= u.username %>? This cannot be undone.">
+                                        <input type="hidden" name="_method" value="DELETE">
                                         <button type="submit" class="btn btn-outline-danger btn-sm w-100">🗑️ Delete</button>
                                     </form>
                                     <% } %>

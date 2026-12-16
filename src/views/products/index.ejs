@@ -16,7 +16,8 @@
 
     <%# Inputs and the Update button attach to this form via form="bulk-quantity-form",
         so the per-row delete forms don't end up nested inside it. %>
-    <form id="bulk-quantity-form" method="POST" action="/products/quantities?_method=PATCH">
+    <form id="bulk-quantity-form" method="POST" action="/products/quantities">
+        <input type="hidden" name="_method" value="PATCH">
         <input type="hidden" name="category" value="<%= category %>">
     </form>
 
@@ -64,7 +65,8 @@
                         <td class="cell-actions">
                             <div class="action-buttons">
                                 <a href="/products/<%= product.id %>/edit" class="btn btn-outline-secondary btn-sm" title="Edit name or category" aria-label="Edit <%= product.name %>">✏️</a>
-                                <form method="POST" action="/products/<%= product.id %>?_method=DELETE" data-confirm="Delete this product?">
+                                <form method="POST" action="/products/<%= product.id %>" data-confirm="Delete this product?">
+                                    <input type="hidden" name="_method" value="DELETE">
                                     <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" aria-label="Delete <%= product.name %>">🗑️</button>
                                 </form>
                             </div>

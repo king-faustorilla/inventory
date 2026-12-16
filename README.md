@@ -111,7 +111,7 @@ route → controller → service → repository → Sequelize model → MySQL
 
 Permissions: `GET /products` and `PATCH /products/quantities` are open to any logged-in user; the other `/products` routes and `/admin/*` are admin-only; `/account/*` is for database accounts (users and UI-created admins), not the built-in `.env` admin. Enforced server-side by `requireRole()`, not just by hiding buttons.
 
-(PATCH/DELETE are sent from forms via `?_method=`.)
+(PATCH/DELETE are sent from forms using a hidden `_method` field; query-string overrides remain supported for existing callers.)
 
 ## Production notes
 

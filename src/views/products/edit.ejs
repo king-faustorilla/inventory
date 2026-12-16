@@ -11,7 +11,8 @@
 
                     <%- include('../partials/error-alert', { error }) %>
 
-                    <form method="POST" action="/products/<%= product.id %>?_method=PATCH">
+                    <form method="POST" action="/products/<%= product.id %>">
+                        <input type="hidden" name="_method" value="PATCH">
                         <%- include('../partials/product-form-fields', {
                             values: product, placeholderName: '', placeholderQty: '', blankCategory: false }) %>
                         <button type="submit" class="btn btn-primary btn-lg w-100">Update Product ✓</button>

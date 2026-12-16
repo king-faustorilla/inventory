@@ -68,6 +68,7 @@ test("admin product CRUD flow", async () => {
   assert.match(html, /A4 Ream/);
   assert.match(html, /⚠️ Low/);
   assert.match(html, /value="5"/);
+  assert.match(html, /name="_method" value="DELETE"/);
   assert.match(html, /Add Product/);
   assert.match(html, /Actions/);
 });
@@ -106,10 +107,11 @@ test("regular user can log in and update quantity only", async () => {
 
   // one editable box per product and a single Update button (no per-row save buttons)
   assert.strictEqual((html.match(/name="quantities\[/g) || []).length, 1);
+  assert.match(html, /name="_method" value="PATCH"/);
   assert.strictEqual((html.match(/<button[^>]*>Update</g) || []).length, 1);
 
   // bulk quantity update allowed
-  res = await user("POST", "/products/quantities?_method=PATCH", { category: "Paper", [`quantities[${productId}]`]: "50" });
+  res = await user("POST", "/products/quantities", { _method: "PATCH", category: "Paper", [`quantities[${productId}]`]: "50" });
   assert.strictEqual(res.headers.get("location"), "/products?category=Paper");
   assert.strictEqual(products.get(productId).quantity, 50);
 
@@ -319,7 +321,7 @@ test("JWT: cookie flags, bearer header, tampered and expired tokens", async () =
 });
 
 test("admin can still delete; missing pages are 404", async () => {
-  let res = await admin("POST", `/products/${productId}?_method=DELETE`);
+  let res = await admin("POST", `/products/${productId}`, { _method: "DELETE" });
   assert.strictEqual(res.headers.get("location"), "/products?category=Paper");
   assert.strictEqual(products.size, 0);
   assert.strictEqual(activity[activity.length - 1].action, "deleted"); // deletes are logged...
